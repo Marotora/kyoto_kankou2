@@ -1,0 +1,67 @@
+# pubspec.yaml
+
+name: kyoto_tourism_app
+description: "A new Flutter project."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.9.2 <4.0.0' 
+
+dependencies:
+  flutter:
+    sdk: flutter
+   
+  webview_flutter: ^4.13.0
+  webview_flutter_android: ^4.10.9 # Android関連
+  webview_flutter_platform_interface: ^2.1.1
+  google_generative_ai: ^0.4.7 # ✅ Gemini APIを利用するためのSDK 
+  cupertino_icons: ^1.0.8
+
+  shared_preferences: ^2.2.2
+
+  # ★★★ マップとARのコアパッケージ ★★★
+  flutter_map: ^7.0.0 
+  latlong2: ^0.9.1 # flutter_map の要件
+  geolocator: ^12.0.0 # 最新の安定版に統一
+
+  # AR機能（ジオロケーションAR）に必要なパッケージ
+  camera: ^0.10.5+9 # カメラ映像の表示
+  flutter_compass: ^0.8.0 # 方位角の取得
+  geocoding: ^2.2.1 # 建物情報（逆ジオコーディング）
+
+  # Firebase パッケージ
+  firebase_core: ^3.0.0 
+  cloud_firestore: ^5.0.0 
+  
+  # その他
+  http: ^1.2.1 
+  permission_handler: ^11.3.1 
+  flutter_polyline_points: ^2.0.0 
+  string_similarity: ^2.1.0
+
+  #言語
+  flutter_localizations: 
+    sdk: flutter
+  intl: ^0.20.2
+
+
+# ★★★ 依存関係の競合解決セクションは不要なため削除/コメントアウト ★★★
+# ar_flutter_plugin を削除したため、このセクションも削除します。
+# dependency_overrides:
+# ...
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+# --------------------------
+# flutter 設定セクション
+flutter:
+  # ✅ 'generate: true' と 'uses-material-design: true' のみ
+  generate: true 
+  uses-material-design: true 
+  assets:
+    - assets/style.html

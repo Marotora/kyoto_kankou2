@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "331018341059",
+    "project_id": "kyototourismapp",
+    "storage_bucket": "kyototourismapp.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:331018341059:android:b83da4b347d838e1f6b076",
+        "android_client_info": {
+          "package_name": "com.example.kyoto_tourism_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBbc8OVo1RdyDiq4qQVjxBpBnnpxewIWgs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
