@@ -7,6 +7,8 @@ import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_en.dart';
 import 'app_localizations_ja.dart';
+import 'app_localizations_ko.dart';
+import 'app_localizations_zh.dart';
 
 // ignore_for_file: type=lint
 
@@ -96,175 +98,189 @@ abstract class AppLocalizations {
   static const List<Locale> supportedLocales = <Locale>[
     Locale('en'),
     Locale('ja'),
+    Locale('ko'),
+    Locale('zh'),
   ];
 
   /// No description provided for @appName.
   ///
-  /// In en, this message translates to:
-  /// **'Kyoto Tourism App'**
+  /// In ja, this message translates to:
+  /// **'京都市観光案内アプリ'**
   String get appName;
 
   /// No description provided for @mapTitle.
   ///
-  /// In en, this message translates to:
-  /// **'Map'**
+  /// In ja, this message translates to:
+  /// **'マップ'**
   String get mapTitle;
 
   /// No description provided for @searchDestination.
   ///
-  /// In en, this message translates to:
-  /// **'Search Destination'**
+  /// In ja, this message translates to:
+  /// **'目的地を検索'**
   String get searchDestination;
 
   /// No description provided for @arGuideTitle.
   ///
-  /// In en, this message translates to:
-  /// **'AR Tourist Guide'**
+  /// In ja, this message translates to:
+  /// **'AR観光ナビ'**
   String get arGuideTitle;
 
   /// No description provided for @loading.
   ///
-  /// In en, this message translates to:
-  /// **'Loading...'**
+  /// In ja, this message translates to:
+  /// **'ロード中...'**
   String get loading;
 
   /// No description provided for @homeTitle.
   ///
-  /// In en, this message translates to:
-  /// **'Home'**
+  /// In ja, this message translates to:
+  /// **'ホーム'**
   String get homeTitle;
 
   /// No description provided for @settingsTitle.
   ///
-  /// In en, this message translates to:
-  /// **'Settings'**
+  /// In ja, this message translates to:
+  /// **'設定'**
   String get settingsTitle;
 
   /// No description provided for @languageSetting.
   ///
-  /// In en, this message translates to:
-  /// **'Language'**
+  /// In ja, this message translates to:
+  /// **'言語設定'**
   String get languageSetting;
 
   /// No description provided for @recenterMessage.
   ///
-  /// In en, this message translates to:
-  /// **'Tracking current location.'**
+  /// In ja, this message translates to:
+  /// **'現在地を追跡します。'**
   String get recenterMessage;
 
   /// No description provided for @locationNotReady.
   ///
-  /// In en, this message translates to:
-  /// **'Current location not ready.'**
+  /// In ja, this message translates to:
+  /// **'現在地がまだ取得できていません。'**
   String get locationNotReady;
 
   /// No description provided for @destinationSetTap.
   ///
-  /// In en, this message translates to:
-  /// **'Tapped location set as destination.'**
+  /// In ja, this message translates to:
+  /// **'タップした場所を目的地に設定しました。'**
   String get destinationSetTap;
 
   /// No description provided for @destinationSetSearch.
   ///
-  /// In en, this message translates to:
-  /// **'Destination set. Press the route button.'**
+  /// In ja, this message translates to:
+  /// **'目的地が設定されました。ルートを表示ボタンを押してください。'**
   String get destinationSetSearch;
 
   /// No description provided for @locationServiceDisabled.
   ///
-  /// In en, this message translates to:
-  /// **'Location services are disabled. Please enable them.'**
+  /// In ja, this message translates to:
+  /// **'位置情報サービスが無効です。有効にしてください。'**
   String get locationServiceDisabled;
 
   /// No description provided for @locationDenied.
   ///
-  /// In en, this message translates to:
-  /// **'Location access denied.'**
+  /// In ja, this message translates to:
+  /// **'位置情報へのアクセスが拒否されました。'**
   String get locationDenied;
 
   /// No description provided for @locationDeniedForever.
   ///
-  /// In en, this message translates to:
-  /// **'Location access permanently denied. Please change settings.'**
+  /// In ja, this message translates to:
+  /// **'位置情報へのアクセスが永久に拒否されています。設定から変更してください。'**
   String get locationDeniedForever;
 
   /// No description provided for @loadDataFailed.
   ///
-  /// In en, this message translates to:
-  /// **'Failed to load tourist spot data'**
+  /// In ja, this message translates to:
+  /// **'観光地データの読み込みに失敗しました'**
   String get loadDataFailed;
 
   /// No description provided for @routeDisplayed.
   ///
-  /// In en, this message translates to:
-  /// **'Route displayed.'**
+  /// In ja, this message translates to:
+  /// **'ルートが表示されました。'**
   String get routeDisplayed;
 
   /// No description provided for @routeCoordsNotFound.
   ///
-  /// In en, this message translates to:
-  /// **'Route coordinates not found.'**
+  /// In ja, this message translates to:
+  /// **'ルート座標が見つかりませんでした。'**
   String get routeCoordsNotFound;
 
   /// No description provided for @routeInfoNotFound.
   ///
-  /// In en, this message translates to:
-  /// **'No route information found in API response.'**
+  /// In ja, this message translates to:
+  /// **'APIレスポンスにルート情報が見つかりません。'**
   String get routeInfoNotFound;
 
   /// No description provided for @routeFailed.
   ///
-  /// In en, this message translates to:
-  /// **'Route retrieval failed'**
+  /// In ja, this message translates to:
+  /// **'ルート取得失敗'**
   String get routeFailed;
 
   /// No description provided for @routeError.
   ///
-  /// In en, this message translates to:
-  /// **'Route retrieval error'**
+  /// In ja, this message translates to:
+  /// **'ルート取得エラー'**
   String get routeError;
 
   /// No description provided for @travelModeCar.
   ///
-  /// In en, this message translates to:
-  /// **'Car'**
+  /// In ja, this message translates to:
+  /// **'車'**
   String get travelModeCar;
 
   /// No description provided for @travelModePublic.
   ///
-  /// In en, this message translates to:
-  /// **'Public'**
+  /// In ja, this message translates to:
+  /// **'公共'**
   String get travelModePublic;
 
   /// No description provided for @travelModeWalk.
   ///
-  /// In en, this message translates to:
-  /// **'Walk'**
+  /// In ja, this message translates to:
+  /// **'徒歩'**
   String get travelModeWalk;
 
   /// No description provided for @searching.
   ///
-  /// In en, this message translates to:
-  /// **'Searching'**
+  /// In ja, this message translates to:
+  /// **'検索中'**
   String get searching;
 
   /// No description provided for @showRoute.
   ///
-  /// In en, this message translates to:
-  /// **'Show Route'**
+  /// In ja, this message translates to:
+  /// **'ルート表示'**
   String get showRoute;
 
   /// No description provided for @locationGetting.
   ///
-  /// In en, this message translates to:
-  /// **'Getting Location...'**
+  /// In ja, this message translates to:
+  /// **'現在地 取得中...'**
   String get locationGetting;
 
   /// No description provided for @currentLocation.
   ///
-  /// In en, this message translates to:
-  /// **'Current Location'**
+  /// In ja, this message translates to:
+  /// **'現在地'**
   String get currentLocation;
+
+  /// No description provided for @tapToListen.
+  ///
+  /// In ja, this message translates to:
+  /// **'タップしてAI解説を聞く'**
+  String get tapToListen;
+
+  /// No description provided for @routeToHere.
+  ///
+  /// In ja, this message translates to:
+  /// **'ここへルート案内'**
+  String get routeToHere;
 }
 
 class _AppLocalizationsDelegate
@@ -278,7 +294,7 @@ class _AppLocalizationsDelegate
 
   @override
   bool isSupported(Locale locale) =>
-      <String>['en', 'ja'].contains(locale.languageCode);
+      <String>['en', 'ja', 'ko', 'zh'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -291,6 +307,10 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
       return AppLocalizationsEn();
     case 'ja':
       return AppLocalizationsJa();
+    case 'ko':
+      return AppLocalizationsKo();
+    case 'zh':
+      return AppLocalizationsZh();
   }
 
   throw FlutterError(

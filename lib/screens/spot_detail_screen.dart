@@ -1,11 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:kyoto_tourism_app/models/tourist_spot.dart'; // ★追加: 作成したデータモデルをインポート
 import 'package:latlong2/latlong.dart';
+import 'package:kyoto_tourism_app/services/route_state_service.dart'; // ★必須
+import 'package:kyoto_tourism_app/l10n/app_localizations.dart'; // ★多言語化用
 
 class SpotDetailScreen extends StatelessWidget {
   final TouristSpot spot; // 表示する観光地情報を受け取る
+  final LatLng? currentLocation;
 
-  const SpotDetailScreen({super.key, required this.spot});
+  const SpotDetailScreen({
+    super.key, 
+    required this.spot, 
+    this.currentLocation, 
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -57,20 +64,22 @@ class SpotDetailScreen extends StatelessWidget {
             ),
             const SizedBox(height: 24),
 
-            // ★ここからルート案内ボタンの追加
-            Center( // ボタンを中央に配置
+            // ★ルート案内ボタンセクション
+            Center(
               child: ElevatedButton.icon(
                 onPressed: () {
-                  // Navigator.pop で元の画面に戻りつつ、データを渡す
-                  Navigator.pop(
-                    context,
-                    LatLng(spot.latitude, spot.longitude), // 目的地の緯度経度を渡す
-                  );
+                  // 1. RouteStateService に目的地をセット（これでAR画面がフィルタリングされる）
+                 RouteStateService().setDestination(
+            spot, 
+            currentLocation ?? LatLng(spot.latitude, spot.longitude)
+          ); 
+
+          Navigator.pop(context, LatLng(spot.latitude, spot.longitude));
                 },
-                icon: const Icon(Icons.alt_route), // ルートアイコン
-                label: const Text(
-                  'ここへルート案内',
-                  style: TextStyle(fontSize: 18),
+                icon: const Icon(Icons.alt_route),
+                label: Text(
+                  AppLocalizations.of(context)!.routeToHere, // 🌟 翻訳適用
+                  style: const TextStyle(fontSize: 18),
                 ),
                 style: ElevatedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 15),

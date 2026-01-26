@@ -280,7 +280,10 @@ Future<void> _determinePosition() async {
                 final LatLng? destination = await Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => SpotDetailScreen(spot: spot),
+                    builder: (context) => SpotDetailScreen(
+                      spot: spot,
+                      currentLocation: _currentLocation,
+                      ),
                   ),
                 );
                 if (destination != null) {
@@ -543,16 +546,15 @@ Future<void> _determinePosition() async {
                   polylines: [
                     Polyline(
                       points: _routePoints,
-                      color: Colors.lightBlue,
-                      strokeWidth: 6.0,
+                      color: Colors.blueAccent.withOpacity(0.8), // 🌟 少し透過させると見やすい
+                      strokeWidth: 8.0, // 🌟 少し太くして視認性を上げる
                     ),
                   ],
                 ),
                 
+              // 2. 観光地マーカーをその上に描画
               if (_touristSpotMarkers.isNotEmpty)
-                MarkerLayer(
-                  markers: _touristSpotMarkers,
-                ),
+                MarkerLayer(markers: _touristSpotMarkers),
                 
               if (_currentLocation != null)
                 MarkerLayer(

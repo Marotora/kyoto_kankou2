@@ -93,4 +93,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get currentLocation => 'Current Location';
+
+  @override
+  String get tapToListen => 'Tap to listen to AI guide';
+
+  @override
+  String get routeToHere => 'Route to here';
 }

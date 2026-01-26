@@ -7,8 +7,7 @@
     "loading": "Loading...",
     "homeTitle": "Home",          
     "settingsTitle": "Settings",
-    "languageSetting": "Language",
-    
+    "languageSetting": "Language",    
     "recenterMessage": "Tracking current location.",
     "locationNotReady": "Current location not ready.",
     "destinationSetTap": "Tapped location set as destination.",
@@ -28,5 +27,7 @@
     "searching": "Searching",
     "showRoute": "Show Route",
     "locationGetting": "Getting Location...",
-    "currentLocation": "Current Location"
+    "currentLocation": "Current Location",
+    "tapToListen": "Tap to listen to AI guide",
+    "routeToHere": "Route to here"
 }

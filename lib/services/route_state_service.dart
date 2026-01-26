@@ -1,30 +1,38 @@
 // lib/services/route_state_service.dart
 
+import 'package:flutter/foundation.dart';
 import '../models/current_route_data.dart';
+import 'package:kyoto_tourism_app/models/tourist_spot.dart';
+import 'package:latlong2/latlong.dart';
 
-// ルート情報を保持するシングルトンサービス
-class RouteStateService {
-  // シングルトンインスタンス
+class RouteStateService extends ChangeNotifier {
   static final RouteStateService _instance = RouteStateService._internal();
 
-  factory RouteStateService() {
-    return _instance;
-  }
+  factory RouteStateService() => _instance;
 
   RouteStateService._internal();
 
-  // 現在のルートデータ
   CurrentRouteData? _currentRoute;
-
   CurrentRouteData? get currentRoute => _currentRoute;
 
-  // ルート情報を設定する（マップ画面から呼ばれる）
   void setRoute(CurrentRouteData route) {
     _currentRoute = route;
+    notifyListeners();
   }
 
-  // ルート情報をクリアする
   void clearRoute() {
     _currentRoute = null;
+    notifyListeners();
+  }
+
+  // 🌟 修正ポイント: points を空のリスト [] に変更
+  void setDestination(TouristSpot spot, LatLng currentPosition) {
+    _currentRoute = CurrentRouteData(
+      origin: currentPosition, // 出発地を現在地に設定
+      destination: LatLng(spot.latitude, spot.longitude),
+      selectedSpot: spot,
+      polylinePoints: const [], // まだルートを描画する前なので空のリストを渡す
+    );
+    notifyListeners(); 
   }
 }

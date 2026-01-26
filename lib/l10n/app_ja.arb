@@ -27,5 +27,7 @@
     "searching": "検索中",
     "showRoute": "ルート表示",
     "locationGetting": "現在地 取得中...",
-    "currentLocation": "現在地"  
+    "currentLocation": "現在地",
+    "tapToListen": "タップしてAI解説を聞く",  
+    "routeToHere": "ここへルート案内"
 }

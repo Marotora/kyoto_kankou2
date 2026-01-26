@@ -91,4 +91,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get currentLocation => '現在地';
+
+  @override
+  String get tapToListen => 'タップしてAI解説を聞く';
+
+  @override
+  String get routeToHere => 'ここへルート案内';
 }

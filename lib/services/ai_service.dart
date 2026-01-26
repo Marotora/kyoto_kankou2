@@ -1,7 +1,8 @@
 // 例: lib/services/ai_service.dart (新しいファイル)
-
+import 'package:kyoto_tourism_app/services/language_manager.dart';
 import 'package:google_generative_ai/google_generative_ai.dart';
 import '../secrets.dart'; // Gemini APIキーをインポート
+
 
 class AIService {
   final model = GenerativeModel(
@@ -10,16 +11,21 @@ class AIService {
   );
 
   // 観光スポットの説明をAIに生成させる関数
-  Future<String> generateSpotSummary(String spotName) async {
-    // 重要なのは「簡潔に分かりやすく」という指示（プロンプト）
-    final prompt = """
-    あなたは京都観光のエキスパートです。以下の観光スポットについて、
-    一般観光客に向けて「誰でも」「簡潔に」「分かりやすく」3行以内のテキストで解説してください。
-    専門用語は使わず、そのスポットの最も魅力的なポイント、または歴史的背景を必ず含めてください。
-    提案内容は、**徒歩で巡る**京都観光を前提としてください。公共交通機関や車の情報は不要です。
-    
-    観光スポット名: $spotName
-    """;
+  Future<String> generateSpotSummary(String spotName, String language) async {
+  
+  // プロンプト内で language 変数を使用するように変更
+  final prompt = """
+  あなたは京都観光のエキスパートです。
+  観光スポット「$spotName」について、$language で簡潔に解説してください。
+
+  制約事項:
+  - 観光客が歩きながら読むので、**3文以内の非常に簡潔な内容**にしてください。
+  - その場所の最大の魅力（歴史や見どころ）を強調してください。
+  - 箇条書きや長い挨拶は不要です。
+  """;
+
+  // ... (Gemini APIの呼び出し)
+
 
     try {
       final response = await model.generateContent([
