@@ -7,31 +7,36 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'ar_route_painter.dart';
 import 'dart:async';
 
-// 多言語化用のインポート
-import 'package:flutter_localizations/flutter_localizations.dart';
-import '../services/language_manager.dart';
-
-// 既存のサービス・モデル
+// サービス・モデル
 import '../utils/ar_calculator.dart';
 import '../services/compass_service.dart';
 import '../services/ai_service.dart';
 import '../services/route_state_service.dart';
 import '../models/tourist_spot.dart';
+import '../services/language_manager.dart';
 
 // --- 定数 ---
-const double kActivationDistance = 200.0;
-const double kMaxDisplayDistance = 2000.0; 
+const double kActivationDistance = 200.0; // AIが喋ってくれる距離 (m)
+const double kMaxDisplayDistance = 3000.0; // AR表示する最大距離 (m)
 const Color kRouteTargetColor = Colors.orangeAccent;
 const Color kNormalSpotColor = Colors.blueAccent;
 
 class ARPoint {
-  final String name;
+  final TouristSpot spot; // 🌟 スポットデータを保持
   final LatLng location;
   double relativeAngle = 0.0;
   double distance = 0.0;
   bool isRouteDestination = false;
 
-  ARPoint({required this.name, required this.location, this.isRouteDestination = false});
+  ARPoint({required this.spot, required this.location, this.isRouteDestination = false});
+
+  // 🌟 言語に応じた名前を返す便利メソッド
+  String getName(String locale) {
+    if (locale == 'en') return spot.nameEn;
+    if (locale == 'ko') return spot.nameKo;
+    if (locale == 'zh') return spot.nameZh;
+    return spot.name;
+  }
 }
 
 class ARScreen extends StatefulWidget {
@@ -73,21 +78,37 @@ class _ARScreenState extends State<ARScreen> with WidgetsBindingObserver {
     if (mounted) setState(() => _isCameraInitialized = true);
   }
 
-  void _subscribeSensors() {
+  void _subscribeSensors() async {
+    try {
+      Position initialPos = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
+      if (mounted) {
+        setState(() {
+          _currentPosition = initialPos;
+          _updateARPoints();
+        });
+      }
+    } catch (e) {
+      debugPrint("初期位置取得失敗: $e");
+    }
+
     _positionSub = Geolocator.getPositionStream(
       locationSettings: const LocationSettings(accuracy: LocationAccuracy.high, distanceFilter: 1),
     ).listen((pos) {
-      if (mounted) setState(() {
-        _currentPosition = pos;
-        _updateARPoints();
-      });
+      if (mounted) {
+        setState(() {
+          _currentPosition = pos;
+          _updateARPoints();
+        });
+      }
     });
 
     _headingSub = _compassService.headingStream.listen((heading) {
-      if (mounted) setState(() {
-        _currentHeading = heading;
-        _updateARPoints();
-      });
+      if (mounted) {
+        setState(() {
+          _currentHeading = heading;
+          _updateARPoints();
+        });
+      }
     });
   }
 
@@ -97,49 +118,38 @@ class _ARScreenState extends State<ARScreen> with WidgetsBindingObserver {
       final routeDest = _routeService.currentRoute?.destination;
 
       setState(() {
-        // 全スポットを一度モデルに変換
-        final allSpots = snap.docs.map((doc) {
+        _arPoints = snap.docs.map((doc) {
           final spot = TouristSpot.fromFirestore(doc.data(), doc.id);
           bool isDest = false;
           if (routeDest != null) {
-            // 緯度経度の微小な差で目的地かどうかを判定
             isDest = (spot.latitude - routeDest.latitude).abs() < 0.0001 && 
                      (spot.longitude - routeDest.longitude).abs() < 0.0001;
           }
+
           return ARPoint(
-            name: spot.name,
+            spot: spot,
             location: LatLng(spot.latitude, spot.longitude),
             isRouteDestination: isDest,
           );
         }).toList();
-
-        // 🌟 ここがポイント：目的地がある場合は、その目的地だけを残す
-        if (routeDest != null) {
-          _arPoints = allSpots.where((p) => p.isRouteDestination).toList();
-          
-          // 万が一、Firestore側に目的地のデータがなかった場合のための安全策
-          if (_arPoints.isEmpty) {
-             _arPoints = allSpots; // 目的地が見つからなければ全表示に戻す
-          }
-        } else {
-          // 目的地がない場合は全表示
-          _arPoints = allSpots;
-        }
       });
       _updateARPoints(); 
     } catch (e) {
-      print("観光地データの読み込みに失敗しました: $e");
+      debugPrint("観光地データの読み込みに失敗しました: $e");
     }
   }
 
   void _updateARPoints() {
     if (_currentPosition == null) return;
-    for (var p in _arPoints) {
-      final (distKm, bearing) = _arCalculator.calculateTargetInfo(
-          _currentPosition!.latitude, _currentPosition!.longitude, p.location.latitude, p.location.longitude);
-      p.distance = distKm * 1000;
-      p.relativeAngle = _arCalculator.calculateARAngleDifference(bearing, _currentHeading);
-    }
+    setState(() {
+      for (var p in _arPoints) {
+        final (distKm, bearing) = _arCalculator.calculateTargetInfo(
+            _currentPosition!.latitude, _currentPosition!.longitude, 
+            p.location.latitude, p.location.longitude);
+        p.distance = distKm * 1000; // メートルに変換
+        p.relativeAngle = _arCalculator.calculateARAngleDifference(bearing, _currentHeading);
+      }
+    });
   }
 
   @override
@@ -150,34 +160,37 @@ class _ARScreenState extends State<ARScreen> with WidgetsBindingObserver {
     return ValueListenableBuilder<Locale>(
       valueListenable: LanguageManager.localeNotifier,
       builder: (context, locale, child) {
+        final langCode = locale.languageCode;
         List<ARPoint> sortedPoints = List.from(_arPoints);
-        sortedPoints.sort((a, b) => b.distance.compareTo(a.distance));
+        try {
+          sortedPoints.sort((a, b) => b.distance.compareTo(a.distance));
+        } catch (e) {
+          debugPrint("Sort Error: $e");
+        }
 
         return Scaffold(
           body: GestureDetector(
-            onTap: _handleTap,
+            onTap: () => _handleTap(langCode),
             child: Stack(
               children: [
                 SizedBox.expand(child: CameraPreview(_cameraController!)),
-                // 🌟 ルート表示用のレイヤーを追加
-                  if (_routeService.currentRoute != null)
-                    CustomPaint(
-                      size: Size.infinite,
-                      painter: ARRoutePainter(
-                        currentPosition: _currentPosition,
-                        heading: _currentHeading,
-                        routePoints: _routeService.currentRoute!.polylinePoints,
-                        calculator: _arCalculator,
-                      ),
+                
+                if (_routeService.currentRoute != null && _currentPosition != null)
+                  CustomPaint(
+                    size: Size.infinite,
+                    painter: ARRoutePainter(
+                      currentPosition: _currentPosition,
+                      heading: _currentHeading,
+                      routePoints: _routeService.currentRoute!.polylinePoints,
+                      calculator: _arCalculator,
                     ),
+                  ),
 
-                  ...sortedPoints.map((p) => _buildARMarker(p, size.width, size.height)),
-                _buildOverlayUI(),
-                Positioned(
-                  top: 50,
-                  right: 20,
-                  child: _buildLanguageSwitcher(),
-                ),
+                ...sortedPoints.map((p) => _buildARMarker(p, size.width, size.height, langCode)),
+                
+                _buildOverlayUI(langCode),
+                
+                Positioned(top: 50, right: 20, child: _buildLanguageSwitcher()),
               ],
             ),
           ),
@@ -202,138 +215,160 @@ class _ARScreenState extends State<ARScreen> with WidgetsBindingObserver {
     );
   }
 
-  Widget _buildARMarker(ARPoint p, double width, double height) {
-    if (p.relativeAngle.abs() > 1.0 || (p.distance > kMaxDisplayDistance && !p.isRouteDestination)) {
-      return const SizedBox.shrink();
-    }
-    double distanceFactor = (p.distance / kMaxDisplayDistance).clamp(0.0, 1.0);
-    double topPosition = (height * 0.55) - (distanceFactor * 250); 
-    double scale = (1.2 - (distanceFactor * 0.7)).clamp(0.4, 1.2);
+  Widget _buildARMarker(ARPoint p, double width, double height, String locale) {
+    if (p.relativeAngle.abs() > 1.2) return const SizedBox.shrink();
+    if (p.distance > kMaxDisplayDistance && !p.isRouteDestination) return const SizedBox.shrink();
 
+    double distanceFactor = (p.distance / kMaxDisplayDistance).clamp(0.0, 1.0);
+    double topPosition = (height * 0.5) - (distanceFactor * 100); 
+    double scale = (1.2 - (distanceFactor * 0.6)).clamp(0.5, 1.2);
     final x = (p.relativeAngle * 0.5 + 0.5) * width;
-    final markerColor = p.isRouteDestination ? kRouteTargetColor : (p.distance <= kActivationDistance ? kNormalSpotColor : Colors.redAccent);
+
+    final markerColor = p.isRouteDestination ? kRouteTargetColor : 
+                        (p.distance <= kActivationDistance ? kNormalSpotColor : Colors.redAccent);
 
     return Positioned(
       left: x - (60 * scale),
       top: topPosition,
       child: Transform.scale(
         scale: scale,
-        child: Opacity(
-          opacity: (1.1 - distanceFactor).clamp(0.4, 1.0),
-          child: Column(
-            children: [
-              Icon(Icons.location_on, color: markerColor, size: 55),
-              Container(
-                width: 2, height: 80,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [markerColor, Colors.transparent],
-                    begin: Alignment.topCenter, end: Alignment.bottomCenter,
-                  ),
-                ),
+        child: Column(
+          children: [
+            Icon(Icons.location_on, color: markerColor, size: 50),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: Colors.black87,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: markerColor, width: 2),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: Colors.black87,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: markerColor, width: p.isRouteDestination ? 2 : 0.5),
-                ),
-                child: Text("${p.name}\n${p.distance.toStringAsFixed(0)}m",
-                    textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+              child: Text(
+                "${p.getName(locale)}\n${p.distance.toStringAsFixed(0)}m",
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
   }
 
-  Widget _buildOverlayUI() {
+  Widget _buildOverlayUI(String locale) {
+    final destPoint = _arPoints.where((p) => p.isRouteDestination).firstOrNull;
     final l10n = AppLocalizations.of(context)!;
-    final dest = _arPoints.where((p) => p.isRouteDestination).firstOrNull;
 
     return Positioned(
       bottom: 40, left: 20, right: 20,
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          if (dest != null)
+          if (destPoint != null)
             Container(
-              margin: const EdgeInsets.only(bottom: 12),
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-              decoration: BoxDecoration(color: kRouteTargetColor.withOpacity(0.9), borderRadius: BorderRadius.circular(20)),
-              child: Text("${l10n.searchDestination}: ${dest.name} (${dest.distance.toStringAsFixed(0)}m)", 
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+              margin: const EdgeInsets.only(bottom: 15),
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+              decoration: BoxDecoration(
+                color: kRouteTargetColor.withOpacity(0.95),
+                borderRadius: BorderRadius.circular(25),
+                boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 10)],
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.flag, color: Colors.black87),
+                  const SizedBox(width: 12),
+                  Flexible(
+                    child: Text(
+                      "${destPoint.getName(locale)}: ${destPoint.distance.toStringAsFixed(0)}m",
+                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Colors.black87),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
             ),
           Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(color: Colors.black45, borderRadius: BorderRadius.circular(10)),
-            child: Text(l10n.tapToListen, style: const TextStyle(color: Colors.white)),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            decoration: BoxDecoration(color: Colors.black45, borderRadius: BorderRadius.circular(20)),
+            child: Text(l10n.tapToListen, style: const TextStyle(color: Colors.white, fontSize: 13)),
           ),
         ],
       ),
     );
   }
 
-  void _handleTap() async {
+ void _handleTap(String locale) async {
+    // 1. まず、画面に映っている（左右の角度が一定範囲内）スポットだけに絞る
+    // 0.3はかなり「中心付近」に限定した判定です
+    final visibleTargets = _arPoints.where((p) => p.relativeAngle.abs() < 0.3).toList();
     
-    final targets = _arPoints.where((p) => p.relativeAngle.abs() < 0.8).toList();
-    if (targets.isEmpty) return;
-    targets.sort((a, b) => a.relativeAngle.abs().compareTo(b.relativeAngle.abs()));
-    final spot = targets.first;
+    if (visibleTargets.isEmpty) return;
 
-    // 🌟 現在選択されている言語名をしっかり取得する
-    final currentLanguage = LanguageManager.aiLanguageName; 
-    print("DEBUG: AIに依頼する言語 = $currentLanguage");
+    // 2. 判定の優先順位をつける
+    // 「目的地（RouteDestination）があれば最優先」かつ「距離が近い順」にソート
+    visibleTargets.sort((a, b) {
+      // 目的地を最優先にする
+      if (a.isRouteDestination && !b.isRouteDestination) return -1;
+      if (!a.isRouteDestination && b.isRouteDestination) return 1;
+      
+      // 両方目的地、あるいは両方通常スポットなら「距離」が近い方を優先
+      return a.distance.compareTo(b.distance);
+    });
 
-    if (spot.distance > kActivationDistance) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("${spot.name}: ${spot.distance.toStringAsFixed(0)}m")));
-      return;
+    final spot = visibleTargets.first;
+
+    // --- 以下、通知やAI解説の処理 ---
+    if (spot.distance <= kActivationDistance) {
+      _showLoading();
+      final summary = await _aiService.generateSpotSummary(spot.getName(locale), LanguageManager.aiLanguageName);
+      if (!mounted) return;
+      Navigator.pop(context);
+      _showAIResult(spot.getName(locale), summary);
+    } else {
+      String message;
+      double needToWalk = spot.distance - kActivationDistance;
+      String name = spot.getName(locale);
+
+      if (locale == 'en') message = "Please get ${needToWalk.toStringAsFixed(0)}m closer to $name";
+      else if (locale == 'ko') message = "$name ${needToWalk.toStringAsFixed(0)}m 더 가까이 가주세요";
+      else if (locale == 'zh') message = "请再靠近 $name ${needToWalk.toStringAsFixed(0)}m";
+      else message = "$nameまであと${needToWalk.toStringAsFixed(0)}m近づいてください";
+
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(message),
+        duration: const Duration(seconds: 2),
+      ));
     }
-
-    _showLoading();
-    
-    
-    final summary = await _aiService.generateSpotSummary(
-      spot.name, 
-      LanguageManager.aiLanguageName
-    );
-
-    if (!mounted) return;
-    Navigator.pop(context); 
-    
-    _showAIResult(spot.name, summary); 
   }
 
   void _showLoading() => showDialog(context: context, barrierDismissible: false, builder: (_) => const Center(child: CircularProgressIndicator()));
   
   void _showAIResult(String name, String text) {
-    showDialog(
-      context: context, 
-      builder: (_) => AlertDialog(
-        title: Text(name), 
-        content: SingleChildScrollView(child: Text(text)), 
-        actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text("OK"))]
-      )
+    showGeneralDialog(
+      context: context,
+      barrierDismissible: true,
+      barrierLabel: "",
+      pageBuilder: (context, _, __) => AlertDialog(
+        title: Text(name, style: const TextStyle(fontWeight: FontWeight.bold)),
+        content: SingleChildScrollView(child: Text(text)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text("OK"))],
+      ),
     );
   }
-  
+
   @override
-void dispose() {
-  _positionSub?.cancel();
-  _headingSub?.cancel();
-  // 🌟 カメラのコントローラを確実に停止させてから破棄する
-  if (_cameraController != null) {
-    _cameraController!.stopImageStream();
-    _cameraController!.dispose();
+  void dispose() {
+    _positionSub?.cancel();
+    _headingSub?.cancel();
+    _cameraController?.dispose();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
   }
-  WidgetsBinding.instance.removeObserver(this);
-  super.dispose();
-}
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.inactive) _cameraController?.dispose();
     else if (state == AppLifecycleState.resumed) _initializeCamera();
   }
-} // 🌟 ここがクラス全体の最後の閉じカッコです
+}

@@ -8,6 +8,9 @@ import 'firebase_options.dart';
 import 'screens/map_screen.dart';
 import 'screens/ar_screen.dart';
 import 'screens/settings_screen.dart';
+import 'package:flutter/services.dart' show rootBundle;
+import 'package:csv/csv.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();

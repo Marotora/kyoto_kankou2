@@ -182,19 +182,21 @@ class _SearchDestinationScreenState extends State<SearchDestinationScreen> {
                   title: Text(place.name),
                   subtitle: Text(place.subtitle),
                   onTap: () async {
-                    // OpenRouteService 由来のデータのみのため、直接 TouristSpot に変換して返す
-                    final spotToReturn = TouristSpot(
-                      id: '', // IDは空文字
-                      name: place.name,
-                      latitude: latLng.latitude, 
-                      longitude: latLng.longitude, 
-                      imageUrl: '', 
-                      description: place.subtitle,
-                    );
-                    
-                    // 選択したスポット情報を前の画面 (map_screen.dart) に返す
-                    Navigator.pop(context, spotToReturn);
-                  },
+                  // 選択した場所を TouristSpot に変換して返す
+                  final spotToReturn = TouristSpot(
+                    id: 'ors_${place.location.latitude}_${place.location.longitude}', // 一意のIDを生成
+                    name: place.name,
+                    // 🌟 以下の多言語用引数を追加してエラーを解消
+                    nameEn: place.name, 
+                    nameKo: place.name,
+                    nameZh: place.name,
+                    latitude: latLng.latitude, 
+                    longitude: latLng.longitude, 
+                  );
+                  
+                  // 選択したスポット情報を前の画面 (map_screen.dart) に返す
+                  Navigator.pop(context, spotToReturn);
+                },
                 );
               },
             ),

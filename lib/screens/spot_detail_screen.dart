@@ -25,20 +25,7 @@ class SpotDetailScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start, // 左揃え
           children: [
-            if (spot.imageUrl.isNotEmpty) // 画像URLがあれば表示
-              Image.network(
-                spot.imageUrl,
-                height: 200,
-                width: double.infinity,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) =>
-                    Container( // 画像読み込み失敗時の表示
-                  height: 200,
-                  width: double.infinity,
-                  color: Colors.grey[200],
-                  child: Icon(Icons.image_not_supported, color: Colors.grey),
-                ),
-              ),
+           
             const SizedBox(height: 16),
             Text(
               spot.name,
@@ -47,12 +34,6 @@ class SpotDetailScreen extends StatelessWidget {
                 fontWeight: FontWeight.bold,
               ),
             ),
-            const SizedBox(height: 8),
-            Text(
-              spot.description,
-              style: const TextStyle(fontSize: 16),
-            ),
-            const SizedBox(height: 16),
             // マップへのリンクなど、追加情報をここに追加可能
             Text(
               '緯度: ${spot.latitude.toStringAsFixed(4)}',

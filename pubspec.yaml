@@ -12,7 +12,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-   
+
+  csv: ^6.0.0
   webview_flutter: ^4.13.0
   webview_flutter_android: ^4.10.9 # Android関連
   webview_flutter_platform_interface: ^2.1.1
@@ -66,3 +67,4 @@ flutter:
   uses-material-design: true 
   assets:
     - assets/style.html
+    - assets/spots.csv
