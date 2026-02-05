@@ -1,4 +1,5 @@
 # kyoto_tourism_app
+Androidを使用する
 AR機能を使えるように実機にインストールする。
 このフォルダーをダウンロードしてVScodeで開いたらターミナルで「flutter pub get」と打ち実行する。
 その次にターミナルで「flutter run」と打ち実行する。
