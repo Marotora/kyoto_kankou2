@@ -50,16 +50,12 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyBbc8OVo1RdyDiq4qQVjxBpBnnpxewIWgs',
-    appId: '1:331018341059:android:b83da4b347d838e1f6b076',
     messagingSenderId: '331018341059',
     projectId: 'kyototourismapp',
     storageBucket: 'kyototourismapp.firebasestorage.app',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyBFVW8HFeVa9ra0yNTfXNQUbW_QsTBLFBI',
-    appId: '1:331018341059:ios:d08900f0766c2ccaf6b076',
     messagingSenderId: '331018341059',
     projectId: 'kyototourismapp',
     storageBucket: 'kyototourismapp.firebasestorage.app',
